@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biochemistry MIDTERM EXAM PRACTICE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Base styles for the responsive and accessible design */
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Softer, complementary green gradient */
+            background: linear-gradient(135deg, #004d40, #5cd685);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem; /* Smaller padding on mobile */
+        }
+        .glass-container {
+            /* Glass UI base styles */
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem; /* Smaller padding on mobile */
+            width: 100%;
+            max-width: 800px;
+            color: #f0f9ff; /* Soft white text */
+        }
+        @media (min-width: 640px) { /* Tailwind 'sm' breakpoint */
+            body {
+                padding: 2rem;
+            }
+            .glass-container {
+                padding: 2.5rem; /* Larger padding on desktop */
+            }
+        }
+        .glass-button {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        .glass-button:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+        .glass-button:active {
+            transform: translateY(0);
+        }
+        .correct {
+            background-color: #10b981 !important; /* Calmer green for correct */
+            color: #064e3b !important;
+        }
+        .incorrect {
+            background-color: #f87171 !important; /* Soft red for incorrect */
+            color: #7f1d1d !important;
+        }
+        .disabled-button {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="selection:bg-emerald-300 selection:text-green-900">
+    <div class="glass-container flex flex-col items-center">
+        <h1 class="text-3xl sm:text-4xl font-bold mb-6 sm:mb-8 text-center drop-shadow-lg">Biochemistry MIDTERM EXAM PRACTICE</h1>
+
+        <!-- Quiz Item List (Default View) -->
+        <div id="item-list" class="w-full">
+            <h2 class="text-xl sm:text-2xl text-center mb-4">Select an Item to Start From (<span id="total-items-display">200</span> Total)</h2>
+            <div id="item-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-2 mb-6 max-h-[70vh] overflow-y-auto p-2 rounded-lg bg-gray-800/20">
+                <!-- Item buttons will be generated here -->
+            </div>
+        </div>
+
+        <!-- Quiz Application (Hidden by default) -->
+        <div id="quiz-app" class="w-full hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-lg sm:text-xl font-bold">Item <span id="item-number">1</span></h2>
+                <div class="text-lg sm:text-xl font-bold">Score: <span id="score">0</span></div>
+            </div>
+
+            <div id="question-card" class="bg-gray-800/20 p-4 sm:p-6 rounded-xl shadow-inner mb-6">
+                <p id="question-text" class="text-base sm:text-xl font-medium mb-4 sm:mb-6 leading-relaxed">Question text goes here.</p>
+                <div id="options-container" class="space-y-3 sm:space-y-4">
+                    <!-- Options will be injected here by JS -->
+                </div>
+            </div>
+
+            <p id="feedback-text" class="text-center font-bold text-base sm:text-lg mb-4 hidden"></p>
+            
+            <div class="flex justify-center space-x-4">
+                <button id="next-button" onclick="loadNextQuestion()" class="glass-button px-5 py-2 sm:px-6 sm:py-3 rounded-full text-base sm:text-lg font-semibold shadow-lg hidden">Next Item (Enter)</button>
+                <button id="reset-button" onclick="showItemList()" class="glass-button px-5 py-2 sm:px-6 sm:py-3 rounded-full text-base sm:text-lg font-semibold shadow-lg hidden">Back to Item List</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+    {
+        "id": 1,
+        "question": "Biochemistry is the study of the chemical substances found in living organisms and the chemical interactions they undergo.",
+        "options": ["A. True", "B. False", "C. Only bioorganic substances", "D. Only chemical interactions"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 2,
+        "question": "Biochemical compounds often exhibit greater structural complexity due to what characteristic?",
+        "options": ["A. High carbon content", "B. Polyfunctionality", "C. Bioinorganic nature", "D. Solubility in water"],
+        "correctAnswer": "B. Polyfunctionality"
+    },
+    {
+        "id": 3,
+        "question": "Bioinorganic substances are defined as substances that do not contain carbon. Which of the following is an example?",
+        "options": ["A. Proteins", "B. Lipids", "C. Water", "D. Nucleic acids"],
+        "correctAnswer": "C. Water"
+    },
+    {
+        "id": 4,
+        "question": "Water alone constitutes over two-thirds of the human body's mass. What is the approximate percentage by mass?",
+        "options": ["A. About 5%", "B. About 70%", "C. About 15%", "D. About 8%"],
+        "correctAnswer": "B. About 70%"
+    },
+    {
+        "id": 5,
+        "question": "Inorganic salts constitute about what percentage of the human body mass?",
+        "options": ["A. About 70%", "B. About 5%", "C. About 8%", "D. About 15%"],
+        "correctAnswer": "B. About 5%"
+    },
+    {
+        "id": 6,
+        "question": "Bioorganic substances contain carbon. What is their approximate mass composition in the human body?",
+        "options": ["A. About 70%", "B. About 5%", "C. Approximately one-fourth", "D. About 15%"],
+        "correctAnswer": "C. Approximately one-fourth"
+    },
+    {
+        "id": 7,
+        "question": "Which major type of bioorganic substance is present in the human body at about 15% of body mass?",
+        "options": ["A. Lipids", "B. Proteins", "C. Carbohydrates", "D. Nucleic acids"],
+        "correctAnswer": "B. Proteins"
+    },
+    {
+        "id": 8,
+        "question": "What is the percentage mass composition for lipids in the human body?",
+        "options": ["A. About 15%", "B. About 8%", "C. About 2%", "D. About 70%"],
+        "correctAnswer": "B. About 8%"
+    },
+    {
+        "id": 9,
+        "question": "What is the percentage mass composition for carbohydrates in the human body?",
+        "options": ["A. About 15%", "B. About 8%", "C. About 2%", "D. About 5%"],
+        "correctAnswer": "C. About 2%"
+    },
+    {
+        "id": 10,
+        "question": "What is the percentage mass composition for nucleic acids in the human body?",
+        "options": ["A. About 15%", "B. About 8%", "C. About 2%", "D. About 5%"],
+        "correctAnswer": "C. About 2%"
+    },
+    {
+        "id": 11,
+        "question": "Chemically, carbohydrates are defined as compounds that yield which substances upon hydrolysis?",
+        "options": ["A. Polyhydroxy esters", "B. Amino acids and ketones", "C. Polyhydroxy aldehydes or polyhydroxy ketones", "D. Phosphates and glycerol"],
+        "correctAnswer": "C. Polyhydroxy aldehydes or polyhydroxy ketones"
+    },
+    {
+        "id": 12,
+        "question": "Carbohydrates are the most abundant class of bioorganic molecules on Earth.",
+        "options": ["A. True", "B. False", "C. Only in plants", "D. Only in animals"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 13,
+        "question": "Green plants produce carbohydrates through which process, using CO$_{2}$, H$_{2}$O, solar energy, and plant enzymes?",
+        "options": ["A. Hydrolysis", "B. Glycolysis", "C. Photosynthesis", "D. Oxidation"],
+        "correctAnswer": "C. Photosynthesis"
+    },
+    {
+        "id": 14,
+        "question": "Carbohydrates constitute about what percentage of dry plant materials by mass?",
+        "options": ["A. About 2%", "B. About 15%", "C. About 75%", "D. About 8%"],
+        "correctAnswer": "C. About 75%"
+    },
+    {
+        "id": 15,
+        "question": "In plants, carbohydrates primarily serve as structural elements in the form of what substance?",
+        "options": ["A. Starch", "B. Glycogen", "C. Cellulose", "D. Lipids"],
+        "correctAnswer": "C. Cellulose"
+    },
+    {
+        "id": 16,
+        "question": "In plants, carbohydrates provide energy reserves in the form of what substance?",
+        "options": ["A. Cellulose", "B. Starch", "C. Glycogen", "D. Lipids"],
+        "correctAnswer": "B. Starch"
+    },
+    {
+        "id": 17,
+        "question": "Carbohydrates function in humans by providing energy through which process?",
+        "options": ["A. Lipid synthesis", "B. Carbohydrate oxidation", "C. Glycoside formation", "D. Amino sugar formation"],
+        "correctAnswer": "B. Carbohydrate oxidation"
+    },
+    {
+        "id": 18,
+        "question": "The short-term energy reserve in humans is stored in the form of what carbohydrate?",
+        "options": ["A. Starch", "B. Glycogen", "C. Cellulose", "D. Glucose"],
+        "correctAnswer": "B. Glycogen"
+    },
+    {
+        "id": 19,
+        "question": "Carbohydrates supply carbon atoms necessary for synthesizing other biochemical substances, such as proteins, lipids, and nucleic acids.",
+        "options": ["A. True", "B. False", "C. Only fatty acids", "D. Only amino acids"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 20,
+        "question": "Carbohydrates form part of the structural framework for which two molecules?",
+        "options": ["A. Proteins and Lipids", "B. Starch and Glycogen", "C. DNA and RNA", "D. Cellulose and Chitin"],
+        "correctAnswer": "C. DNA and RNA"
+    },
+    {
+        "id": 21,
+        "question": "When carbohydrates are linked to lipids, they serve as structural components of what?",
+        "options": ["A. Starch granules", "B. Cytoskeleton", "C. Cell membranes", "D. Exoskeletons"],
+        "correctAnswer": "C. Cell membranes"
+    },
+    {
+        "id": 22,
+        "question": "A monosaccharide is a carbohydrate that contains how many polyhydroxy aldehyde or polyhydroxy ketone units?",
+        "options": ["A. Two", "B. Three", "C. A single", "D. Many"],
+        "correctAnswer": "C. A single"
+    },
+    {
+        "id": 23,
+        "question": "A monosaccharide cannot be broken down into simpler units by hydrolysis reactions.",
+        "options": ["A. True", "B. False", "C. Only aldoses", "D. Only ketoses"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 24,
+        "question": "An oligosaccharide is a carbohydrate that contains how many monosaccharide units covalently bonded to each other?",
+        "options": ["A. One", "B. Two to ten", "C. More than ten", "D. Only two"],
+        "correctAnswer": "B. Two to ten"
+    },
+    {
+        "id": 25,
+        "question": "Free oligosaccharides, other than disaccharides, are seldom encountered in biochemical systems.",
+        "options": ["A. True", "B. False", "C. Only in bacteria", "D. Only in plants"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 26,
+        "question": "A polysaccharide often contains several thousand monosaccharide units.",
+        "options": ["A. True", "B. False", "C. Only up to 100", "D. Only up to 50"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 27,
+        "question": "Monosaccharides are classified by molecular size (number of carbon atoms) and by the type of carbonyl group present.",
+        "options": ["A. True", "B. False", "C. Only by size", "D. Only by carbonyl group"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 28,
+        "question": "A monosaccharide with five carbon atoms is called a(n)",
+        "options": ["A. Triose", "B. Tetrose", "C. Pentose", "D. Hexose"],
+        "correctAnswer": "C. Pentose"
+    },
+    {
+        "id": 29,
+        "question": "What is an example of a hexose?",
+        "options": ["A. D-ribose", "B. D-glyceraldehyde", "C. D-fructose", "D. D-erythrose"],
+        "correctAnswer": "C. D-fructose"
+    },
+    {
+        "id": 30,
+        "question": "An aldose is a monosaccharide containing which functional group?",
+        "options": ["A. Ketone", "B. Alcohol", "C. Amine", "D. Aldehyde"],
+        "correctAnswer": "D. Aldehyde"
+    },
+    {
+        "id": 31,
+        "question": "A ketose is a monosaccharide containing which functional group?",
+        "options": ["A. Ketone", "B. Aldehyde", "C. Alcohol", "D. Carboxyl"],
+        "correctAnswer": "A. Ketone"
+    },
+    {
+        "id": 32,
+        "question": "What term is used for a five-carbon ketose?",
+        "options": ["A. Ketohexose", "B. Aldopentose", "C. Aldohexose", "D. Ketopentose"],
+        "correctAnswer": "D. Ketopentose"
+    },
+    {
+        "id": 33,
+        "question": "Monosaccharides and disaccharides are often generally referred to as what?",
+        "options": ["A. Glycans", "B. Sugars", "C. Steroids", "D. Eicosanoids"],
+        "correctAnswer": "B. Sugars"
+    },
+    {
+        "id": 34,
+        "question": "Stereochemistry in monosaccharides is determined relative to which carbon?",
+        "options": ["A. The first carbon", "B. The carbonyl carbon", "C. The penultimate carbon", "D. The terminal CH₂OH carbon"],
+        "correctAnswer": "C. The penultimate carbon"
+    },
+    {
+        "id": 35,
+        "question": "In a D-monosaccharide, where is the -OH group located on the penultimate carbon in a Fischer projection?",
+        "options": ["A. On the left", "B. On the right", "C. Up", "D. Down"],
+        "correctAnswer": "B. On the right"
+    },
+    {
+        "id": 36,
+        "question": "L-glucose is not metabolized by glycolytic enzymes.",
+        "options": ["A. True", "B. False", "C. Only in muscle cells", "D. Only in liver cells"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 37,
+        "question": "The six monosaccharides particularly important in the human body include D-glyceraldehyde, dihydroxyacetone, D-glucose, D-galactose, D-fructose, and D-ribose.",
+        "options": ["A. True", "B. False", "C. Only five are important", "D. Only four are important"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 38,
+        "question": "Why is D-glucose also known as dextrose?",
+        "options": ["A. Because it is a hexose sugar.", "B. Because it is the most abundant and nutritionally important.", "C. Because it rotates plane-polarized light to the right.", "D. Because it is a polyhydroxy aldehyde."],
+        "correctAnswer": "C. Because it rotates plane-polarized light to the right."
+    },
+    {
+        "id": 39,
+        "question": "D-galactose is sometimes called \"brain sugar\" as a component of which substances found in nerve tissue and blood type markers?",
+        "options": ["A. Lipids", "B. Glycogen", "C. Glycoproteins", "D. Nucleotides"],
+        "correctAnswer": "C. Glycoproteins"
+    },
+    {
+        "id": 40,
+        "question": "What is D-fructose also known as, due to its rotation of plane-polarized light to the left?",
+        "options": ["A. Dextrose", "B. Blood sugar", "C. Levulose", "D. Brain sugar"],
+        "correctAnswer": "C. Levulose"
+    },
+    {
+        "id": 41,
+        "question": "What is the sweetest-tasting sugar?",
+        "options": ["A. D-Glucose", "B. D-Galactose", "C. D-Fructose", "D. D-Ribose"],
+        "correctAnswer": "C. D-Fructose"
+    },
+    {
+        "id": 42,
+        "question": "D-Ribose (an aldopentose) is a component of ribonucleic acids (RNAs) and which energy-rich compound?",
+        "options": ["A. DNA", "B. Glycogen", "C. ATP", "D. Cholesterol"],
+        "correctAnswer": "C. ATP"
+    },
+    {
+        "id": 43,
+        "question": "Which molecule, lacking an oxygen atom at carbon 2, is a component of DNA molecules?",
+        "options": ["A. D-ribose", "B. 2-deoxy-D-ribose", "C. D-glyceraldehyde", "D. Dihydroxyacetone"],
+        "correctAnswer": "B. 2-deoxy-D-ribose"
+    },
+    {
+        "id": 44,
+        "question": "Cyclic monosaccharide structures result from the intramolecular reaction of the carbonyl group with a hydroxyl group, forming an internal hemiacetal or hemiketal.",
+        "options": ["A. True", "B. False", "C. Only inter-molecularly", "D. Only in disaccharides"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 45,
+        "question": "A cyclic monosaccharide with a six-atom ring, resembling the cyclic ether pyran, is called a(n)",
+        "options": ["A. Furanose", "B. Pyranose", "C. Aldose", "D. Ketose"],
+        "correctAnswer": "B. Pyranose"
+    },
+    {
+        "id": 46,
+        "question": "A cyclic monosaccharide with a five-atom ring, like ribose, is called a(n)",
+        "options": ["A. Pyranose", "B. Furanose", "C. Hexose", "D. Pentose"],
+        "correctAnswer": "B. Furanose"
+    },
+    {
+        "id": 47,
+        "question": "In a Haworth projection, the L form is indicated by the terminal CH₂OH group on the highest-numbered ring carbon pointing in which direction?",
+        "options": ["A. Down", "B. Up", "C. Left", "D. Right"],
+        "correctAnswer": "A. Down"
+    },
+    {
+        "id": 48,
+        "question": "In a ẞ configuration, the -OH group on the anomeric carbon and the CH₂OH group point in which relative directions?",
+        "options": ["A. Opposite directions", "B. The same direction", "C. Left", "D. Right"],
+        "correctAnswer": "B. The same direction"
+    },
+    {
+        "id": 49,
+        "question": "In a Haworth projection, if an -OH group on a chiral center is to the left in a Fischer projection, it points in which direction?",
+        "options": ["A. Down", "B. Up", "C. Left", "D. Right"],
+        "correctAnswer": "B. Up"
+    },
+    {
+        "id": 50,
+        "question": "Which class of acidic sugars results from the oxidation of the aldehyde end of an aldose to a carboxylic acid using weak oxidizing agents?",
+        "options": ["A. Aldaric acids", "B. Alduronic acids", "C. Aldonic acids", "D. Amino sugars"],
+        "correctAnswer": "C. Aldonic acids"
+    },
+    {
+        "id": 51,
+        "question": "Aldaric acids (polyhydroxy dicarboxylic acids) result when strong oxidizing agents oxidize which two ends of an aldose?",
+        "options": ["A. Only the aldehyde end", "B. Only the terminal primary alcohol end", "C. Both the carbonyl group and the terminal primary alcohol group", "D. Only the anomeric carbon"],
+        "correctAnswer": "C. Both the carbonyl group and the terminal primary alcohol group"
+    },
+    {
+        "id": 52,
+        "question": "Alduronic acids result when enzymes in biochemical systems oxidize only which part of an aldose?",
+        "options": ["A. The aldehyde end", "B. The anomeric carbon", "C. The primary alcohol end", "D. The carbonyl group"],
+        "correctAnswer": "C. The primary alcohol end"
+    },
+    {
+        "id": 53,
+        "question": "All monosaccharides (aldoses and ketoses) are called reducing sugars because they reduce oxidizing agents.",
+        "options": ["A. True", "B. False", "C. Only pentoses", "D. Only hexoses"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 54,
+        "question": "Tollens' reagent contains which mild oxidizing agent?",
+        "options": ["A. Cu²⁺", "B. Fe³⁺", "C. [Ag(NH₃)₂]⁺", "D. H₂"],
+        "correctAnswer": "C. [Ag(NH₃)₂]⁺"
+    },
+    {
+        "id": 55,
+        "question": "The positive test result for Benedict's solution is a brick-red precipitate of what compound?",
+        "options": ["A. Silver mirror", "B. Copper(I) oxide (Cu₂O)", "C. Cu²⁺", "D. AgNO₃"],
+        "correctAnswer": "B. Copper(I) oxide (Cu₂O)"
+    },
+    {
+        "id": 56,
+        "question": "The resulting polyhydroxy alcohol from the reduction of a monosaccharide's carbonyl group is called a what?",
+        "options": ["A. Aldonic acid", "B. Glycoside", "C. Sugar alcohol", "D. Alduronic acid"],
+        "correctAnswer": "C. Sugar alcohol"
+    },
+    {
+        "id": 57,
+        "question": "A glycoside is the general name for a monosaccharide acetal where the hemiacetal carbon's -OH group is replaced with an -OR group.",
+        "options": ["A. True", "B. False", "C. Only in glucose", "D. Only in fructose"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 58,
+        "question": "Phosphate esters are derived from phosphoric acid.",
+        "options": ["A. True", "B. False", "C. Only in lipids", "D. Only in carbohydrates"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 59,
+        "question": "In nature, the amino group in an amino sugar typically replaces the hydroxyl group on which carbon?",
+        "options": ["A. Carbon 1", "B. Carbon 2", "C. Carbon 5", "D. Carbon 6"],
+        "correctAnswer": "B. Carbon 2"
+    },
+    {
+        "id": 60,
+        "question": "The N-acetyl derivatives of amino sugars (e.g., D-glucosamine) are key building blocks for which structural polysaccharides?",
+        "options": ["A. Starch and glycogen", "B. Cellulose and maltose", "C. Chitin and hyaluronic acid", "D. Lactose and sucrose"],
+        "correctAnswer": "C. Chitin and hyaluronic acid"
+    },
+    {
+        "id": 61,
+        "question": "What is the bond that forms a disaccharide, resulting from the reaction of the hemiacetal carbon of one monosaccharide with a hydroxyl group on a second monosaccharide?",
+        "options": ["A. Ester linkage", "B. Amide bond", "C. Glycosidic linkage", "D. Peptide bond"],
+        "correctAnswer": "C. Glycosidic linkage"
+    },
+    {
+        "id": 62,
+        "question": "Which disaccharide is produced during the breakdown of starch?",
+        "options": ["A. Cellobiose", "B. Lactose", "C. Sucrose", "D. Maltose"],
+        "correctAnswer": "D. Maltose"
+    },
+    {
+        "id": 63,
+        "question": "Maltose consists of two D-glucose units linked by which glycosidic linkage?",
+        "options": ["A. α(1→4) glycosidic linkage", "B. β(1→4) glycosidic linkage", "C. α1β(1→2) glycosidic bond", "D. β(1→3) glycosidic bond"],
+        "correctAnswer": "A. α(1→4) glycosidic linkage"
+    },
+    {
+        "id": 64,
+        "question": "Cellobiose contains two D-glucose units linked by which glycosidic linkage?",
+        "options": ["A. α(1→4) glycosidic linkage", "B. β(1→4) glycosidic linkage", "C. α1β(1→2) glycosidic bond", "D. β(1→3) glycosidic bond"],
+        "correctAnswer": "B. β(1→4) glycosidic linkage"
+    },
+    {
+        "id": 65,
+        "question": "Cellobiose is not digestible by humans because we lack the necessary enzyme.",
+        "options": ["A. True", "B. False", "C. Only partly true", "D. Depends on blood type"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 66,
+        "question": "Lactose is composed of a β-D-galactose unit and which other monosaccharide unit?",
+        "options": ["A. a-D-glucose", "B. D-glucose", "C. D-fructose", "D. D-ribose"],
+        "correctAnswer": "B. D-glucose"
+    },
+    {
+        "id": 67,
+        "question": "Which disaccharide is the most abundant in nature, extracted commercially from sugar cane and sugar beets?",
+        "options": ["A. Maltose", "B. Lactose", "C. Sucrose", "D. Cellobiose"],
+        "correctAnswer": "C. Sucrose"
+    },
+    {
+        "id": 68,
+        "question": "Sucrose is a nonreducing sugar because its α1β(1→2) glycosidic bond involves what structural feature?",
+        "options": ["A. Only one reducing end", "B. Both reducing ends", "C. A hemiacetal carbon", "D. A β-linkage"],
+        "correctAnswer": "B. Both reducing ends"
+    },
+    {
+        "id": 69,
+        "question": "A homopolysaccharide contains only one type of monosaccharide monomer.",
+        "options": ["A. True", "B. False", "C. Only found in plants", "D. Only found in animals"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 70,
+        "question": "The two main examples of storage polysaccharides are starch (plants) and glycogen (animals).",
+        "options": ["A. True", "B. False", "C. Starch is animal, glycogen is plant", "D. Both are found in bacteria"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 71,
+        "question": "Amylose is a straight-chain glucose polymer, and amylopectin is a branched glucose polymer.",
+        "options": ["A. True", "B. False", "C. Both are branched", "D. Both are straight-chain"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 72,
+        "question": "Starch turns which color when tested with iodine?",
+        "options": ["A. Brick-red", "B. Silver", "C. Blue-black", "D. Yellow"],
+        "correctAnswer": "C. Blue-black"
+    },
+    {
+        "id": 73,
+        "question": "Glycogen (Animal Starch) is the glucose storage polysaccharide in humans and animals.",
+        "options": ["A. True", "B. False", "C. Only in the liver", "D. Only in muscle"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 74,
+        "question": "A structural polysaccharide serves as a structural element in plant cell walls or animal exoskeletons.",
+        "options": ["A. True", "B. False", "C. Only in plants", "D. Only in animals"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 75,
+        "question": "Cellulose is the most abundant naturally occurring polysaccharide.",
+        "options": ["A. True", "B. False", "C. Starch is more abundant", "D. Glycogen is more abundant"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 76,
+        "question": "Chitin is a linear polymer with all β(1→4) glycosidic linkages.",
+        "options": ["A. True", "B. False", "C. Uses α(1→4) linkage", "D. Uses α(1→6) linkage"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 77,
+        "question": "An acidic polysaccharide is a heteropolysaccharide whose repeating disaccharide unit contains an amino sugar, and one or both components have a negative charge.",
+        "options": ["A. True", "B. False", "C. Only homopolysaccharides", "D. Only neutral charges"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 78,
+        "question": "Hyaluronic Acid has an alternating pattern of which two glycosidic bonds?",
+        "options": ["A. α(1→4) and α(1→6)", "B. β(1→4) and β(1→6)", "C. β(1→3) and β(1→4)", "D. α1β(1→2) and β(1→4)"],
+        "correctAnswer": "C. β(1→3) and β(1→4)"
+    },
+    {
+        "id": 79,
+        "question": "Heparin is a small polysaccharide best known for its function as what?",
+        "options": ["A. Structural support", "B. Energy reserve", "C. An anticoagulant", "D. A cell membrane component"],
+        "correctAnswer": "C. An anticoagulant"
+    },
+    {
+        "id": 80,
+        "question": "Lipids are defined by their insolubility in water and solubility in nonpolar solvents.",
+        "options": ["A. True", "B. False", "C. Insoluble in both", "D. Soluble in both"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 81,
+        "question": "Fat storage is highly efficient, providing 9 kcal/g compared to 4 kcal/g from carbohydrates.",
+        "options": ["A. True", "B. False", "C. Both provide 4 kcal/g", "D. Both provide 9 kcal/g"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 82,
+        "question": "Lipids form water-insoluble membranes that separate cellular compartments due to what property?",
+        "options": ["A. Their polyfunctionality", "B. Their hydrophobic property", "C. Their role as chemical messengers", "D. Their amphipathic nature"],
+        "correctAnswer": "B. Their hydrophobic property"
+    },
+    {
+        "id": 83,
+        "question": "Which of the following is NOT one of the four structural groups of lipids?",
+        "options": ["A. Simple lipids", "B. Complex lipids", "C. Eicosanoids (Prostaglandins, Thromboxanes, and Leukotrienes)", "D. Carbohydrates"],
+        "correctAnswer": "D. Carbohydrates"
+    },
+    {
+        "id": 84,
+        "question": "Fatty acids are long, unbranched carbon chains with a carboxyl group at one end.",
+        "options": ["A. True", "B. False", "C. They are branched chains", "D. They have an alcohol group"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 85,
+        "question": "Fatty acids usually have how many carbons?",
+        "options": ["A. 6-10 carbons", "B. 12-20 carbons", "C. More than 20 carbons", "D. 3 carbons"],
+        "correctAnswer": "B. 12-20 carbons"
+    },
+    {
+        "id": 86,
+        "question": "Saturated fatty acids (SFA) contain only single bonds between carbon atoms and are typically solid at room temperature.",
+        "options": ["A. True", "B. False", "C. Only liquid at room temperature", "D. Only contain double bonds"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 87,
+        "question": "What characteristic of unsaturated fatty acids causes them to have lower melting points and be typically liquid at room temperature?",
+        "options": ["A. Having only single bonds.", "B. Having one or more double bonds.", "C. Being longer than 20 carbons.", "D. Predominating as trans isomers."],
+        "correctAnswer": "B. Having one or more double bonds."
+    },
+    {
+        "id": 88,
+        "question": "Linoleic and linolenic acids are essential fatty acids because the body cannot synthesize them and they must be obtained from the diet.",
+        "options": ["A. True", "B. False", "C. Only linoleic is essential", "D. Only linolenic is essential"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 89,
+        "question": "Triglycerides are the primary lipid components of animal fats and plant oils.",
+        "options": ["A. True", "B. False", "C. Only steroids are primary components", "D. Only phospholipids are primary components"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 90,
+        "question": "Triglycerides are triesters of glycerol and three fatty acids.",
+        "options": ["A. True", "B. False", "C. Only two fatty acids", "D. Only one fatty acid"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 91,
+        "question": "The process that adds hydrogen to unsaturated carbon-carbon double bonds, converting liquid oils into more solid fats, is called what?",
+        "options": ["A. Hydrolysis", "B. Saponification", "C. Hydrogenation", "D. Esterification"],
+        "correctAnswer": "C. Hydrogenation"
+    },
+    {
+        "id": 92,
+        "question": "Partial hydrogenation of vegetable oils produces trans fatty acids. High levels of these are linked to health risks, including higher serum cholesterol and increased LDL/HDL ratio.",
+        "options": ["A. True", "B. False", "C. Lowers serum cholesterol", "D. Lowers LDL/HDL ratio"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 93,
+        "question": "Triglycerides provide thermal insulation and protect vital organs.",
+        "options": ["A. True", "B. False", "C. Only thermal insulation", "D. Only protect organs"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 94,
+        "question": "What is the approximate mass percentage of inorganic salts in the human body?",
+        "options": ["A. About 70%", "B. About 5%", "C. About 8%", "D. About 15%"],
+        "correctAnswer": "B. About 5%"
+    },
+    {
+        "id": 95,
+        "question": "What percentage of the human body mass is composed of bioorganic substances?",
+        "options": ["A. About 70%", "B. About 5%", "C. Approximately one-fourth", "D. About 15%"],
+        "correctAnswer": "C. Approximately one-fourth"
+    },
+    {
+        "id": 96,
+        "question": "What is the percentage of lipids in the human body?",
+        "options": ["A. About 15%", "B. About 8%", "C. About 2%", "D. About 70%"],
+        "correctAnswer": "B. About 8%"
+    },
+    {
+        "id": 97,
+        "question": "Which molecule is used by green plants for photosynthesis to produce carbohydrates?",
+        "options": ["A. O₂", "B. C₆H₁₂O₆", "C. CO₂", "D. Plant enzymes only"],
+        "correctAnswer": "C. CO₂"
+    },
+    {
+        "id": 98,
+        "question": "In the human body, what is the major function of carbohydrates when linked to proteins?",
+        "options": ["A. Providing energy", "B. Functioning in cell-cell and cell-molecule recognition", "C. Storing energy", "D. Forming DNA/RNA structure"],
+        "correctAnswer": "B. Functioning in cell-cell and cell-molecule recognition"
+    },
+    {
+        "id": 99,
+        "question": "How many monosaccharide units are in an oligosaccharide?",
+        "options": ["A. One", "B. Two to ten", "C. More than ten", "D. Only one thousand"],
+        "correctAnswer": "B. Two to ten"
+    },
+    {
+        "id": 100,
+        "question": "Which classification term describes D-ribose?",
+        "options": ["A. Ketohexose", "B. Aldopentose", "C. Aldohexose", "D. Ketopentose"],
+        "correctAnswer": "B. Aldopentose"
+    },
+    {
+        "id": 101,
+        "question": "What is the position of the -OH group on the penultimate carbon in an L-monosaccharide?",
+        "options": ["A. On the right", "B. On the left", "C. Up", "D. Down"],
+        "correctAnswer": "B. On the left"
+    },
+    {
+        "id": 102,
+        "question": "D-fructose is categorized as a polyhydroxy ketone.",
+        "options": ["A. True", "B. False", "C. Always a polyhydroxy aldehyde", "D. Not a polyhydroxy compound"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 103,
+        "question": "Which type of ring structure is characteristic of glucose and galactose?",
+        "options": ["A. Furanose", "B. Pyranose", "C. Aldose", "D. Ketose"],
+        "correctAnswer": "B. Pyranose"
+    },
+    {
+        "id": 104,
+        "question": "When comparing the α and β configurations, which one has the OH group on the anomeric carbon and the CH₂OH group pointing in opposite directions?",
+        "options": ["A. β configuration", "B. α configuration", "C. D configuration", "D. L configuration"],
+        "correctAnswer": "B. α configuration"
+    },
+    {
+        "id": 105,
+        "question": "D-glucitol is the result of the reduction of which monosaccharide?",
+        "options": ["A. D-ribose", "B. D-galactose", "C. D-glucose", "D. D-fructose"],
+        "correctAnswer": "C. D-glucose"
+    },
+    {
+        "id": 106,
+        "question": "Which disaccharide is formed from the reaction of β-D-galactose and D-glucose?",
+        "options": ["A. Maltose", "B. Cellobiose", "C. Lactose", "D. Sucrose"],
+        "correctAnswer": "C. Lactose"
+    },
+    {
+        "id": 107,
+        "question": "Which bond links the α-D-glucose unit and β-D-fructose unit in sucrose?",
+        "options": ["A. α(1→4)", "B. β(1→4)", "C. α1β(1→2) glycosidic bond", "D. β(1→3)"],
+        "correctAnswer": "C. α1β(1→2) glycosidic bond"
+    },
+    {
+        "id": 108,
+        "question": "Which component is present at branch points in amylopectin?",
+        "options": ["A. α(1→4) linkages", "B. β(1→4) linkages", "C. α(1→6) linkages", "D. β(1→6) linkages"],
+        "correctAnswer": "C. α(1→6) linkages"
+    },
+    {
+        "id": 109,
+        "question": "What is the key difference between cellulose and chitin?",
+        "options": ["A. Chitin is branched.", "B. Chitin's monomer is an N-acetyl amino derivative of D-glucose.", "C. Cellulose contains α linkages.", "D. Chitin contains D-glucuronic acid."],
+        "correctAnswer": "B. Chitin's monomer is an N-acetyl amino derivative of D-glucose."
+    },
+    {
+        "id": 110,
+        "question": "Lipids are categorized as a diverse family of substances defined by what?",
+        "options": ["A. Solubility in water and insolubility in nonpolar solvents", "B. Insolubility in water and solubility in nonpolar solvents", "C. Only their structure", "D. Only their function"],
+        "correctAnswer": "B. Insolubility in water and solubility in nonpolar solvents"
+    },
+    {
+        "id": 111,
+        "question": "What is the C number:double bond notation for Oleic acid?",
+        "options": ["A. 16:0", "B. 18:0", "C. 18:1", "D. 18:2"],
+        "correctAnswer": "C. 18:1"
+    },
+    {
+        "id": 112,
+        "question": "What is the general term for triesters of glycerol and three fatty acids?",
+        "options": ["A. Phospholipids", "B. Waxes", "C. Triglycerides", "D. Steroids"],
+        "correctAnswer": "C. Triglycerides"
+    },
+    {
+        "id": 113,
+        "question": "What is the main structural feature conferred by the hydrophobic tails of the lipid bilayer?",
+        "options": ["A. Flexibility", "B. A barrier", "C. Energy storage", "D. Signaling"],
+        "correctAnswer": "B. A barrier"
+    },
+    {
+        "id": 114,
+        "question": "What is the name for Phosphatidylcholines?",
+        "options": ["A. Cephalins", "B. Lecithin", "C. Sphingomyelin", "D. Cerebroside"],
+        "correctAnswer": "B. Lecithin"
+    },
+    {
+        "id": 115,
+        "question": "Cephalins are glycerophospholipids that have which alcohols attached?",
+        "options": ["A. Choline", "B. Inositol", "C. Ethanolamine or serine", "D. Sphingosine"],
+        "correctAnswer": "C. Ethanolamine or serine"
+    },
+    {
+        "id": 116,
+        "question": "Secondary active transport uses the energy from what to drive the movement of another substance?",
+        "options": ["A. ATP hydrolysis", "B. A primary gradient", "C. Simple diffusion", "D. Carrier protein"],
+        "correctAnswer": "B. A primary gradient"
+    },
+    {
+        "id": 117,
+        "question": "Testosterone and Estradiol are examples of which type of steroid hormone?",
+        "options": ["A. Adrenocorticoids", "B. Sex Hormones", "C. Bile salts", "D. Eicosanoids"],
+        "correctAnswer": "B. Sex Hormones"
+    },
+    {
+        "id": 118,
+        "question": "Bile salts are oxidation products of which steroid?",
+        "options": ["A. Cortisol", "B. Testosterone", "C. Cholesterol", "D. Arachidonic acid"],
+        "correctAnswer": "C. Cholesterol"
+    },
+    {
+        "id": 119,
+        "question": "What is the defining chemical structure of Steroids?",
+        "options": ["A. Glycerol backbone", "B. Long hydrocarbon chain", "C. A characteristic fused four-ring system", "D. Phosphate group"],
+        "correctAnswer": "C. A characteristic fused four-ring system"
+    },
+    {
+        "id": 120,
+        "question": "Which two simple lipids are components of the complex lipids, Sphingomyelins?",
+        "options": ["A. Glycerol and fatty acids", "B. Sphingosine and fatty acids", "C. Cholesterol and phosphate", "D. Choline and inositol"],
+        "correctAnswer": "B. Sphingosine and fatty acids"
+    },
+    {
+        "id": 121,
+        "question": "Lipids are defined more by their functions than their structures.",
+        "options": ["A. True", "B. False", "C. Only in plant lipids", "D. Only in animal lipids"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 122,
+        "question": "LDL is removed from circulation when its apoB-100 protein binds to LDL-receptor molecules in coated pits.",
+        "options": ["A. True", "B. False", "C. Only when cholesterol is low", "D. Only when cholesterol is high"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 123,
+        "question": "A diet high in excess calories, fat, and carbohydrates can lead to higher cholesterol production.",
+        "options": ["A. True", "B. False", "C. Only high protein diet affects it", "D. Cholesterol synthesis is constant"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 124,
+        "question": "Ketoses undergo a structural rearrangement to produce an aldose under the basic conditions of reducing sugar tests.",
+        "options": ["A. True", "B. False", "C. Only aldoses are reducing sugars", "D. Rearrangement only happens under acidic conditions"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 125,
+        "question": "Cellulose chains are very long (typically ~5000 units).",
+        "options": ["A. True", "B. False", "C. Only up to 1000 units", "D. Only up to 100 units"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 126,
+        "question": "Polysaccharides differ based on four factors: identity of the repeating monomer units, length of the chain, type of glycosidic linkage, and degree of branching.",
+        "options": ["A. True", "B. False", "C. Only three factors are relevant", "D. Only two factors are relevant"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 127,
+        "question": "Maltose is a reducing sugar.",
+        "options": ["A. True", "B. False", "C. Only sucrose is a reducing sugar", "D. Only lactose is a reducing sugar"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 128,
+        "question": "D-glyceraldehyde and dihydroxyacetone (trioses) are important intermediates in glycolysis.",
+        "options": ["A. True", "B. False", "C. Only trioses are involved", "D. Only hexoses are involved"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 129,
+        "question": "Green plants produce carbohydrates through photosynthesis.",
+        "options": ["A. True", "B. False", "C. Only fungi produce carbohydrates", "D. Only animals produce carbohydrates"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 130,
+        "question": "Water constitutes about 70% of human body mass.",
+        "options": ["A. True", "B. False", "C. Only 50%", "D. Only 60%"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 131,
+        "question": "Proteins constitute about 15% of human body mass.",
+        "options": ["A. True", "B. False", "C. Only 8%", "D. Only 25%"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 132,
+        "question": "Lipids constitute about 8% of human body mass.",
+        "options": ["A. True", "B. False", "C. Only 15%", "D. Only 2%"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 133,
+        "question": "Carbohydrates constitute about 2% of human body mass.",
+        "options": ["A. True", "B. False", "C. Only 8%", "D. Only 5%"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 134,
+        "question": "Nucleic acids constitute about 2% of human body mass.",
+        "options": ["A. True", "B. False", "C. Only 8%", "D. Only 5%"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 135,
+        "question": "Glucose is a polyhydroxy aldehyde.",
+        "options": ["A. True", "B. False", "C. It is a polyhydroxy ketone", "D. It is a monohydroxy acid"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 136,
+        "question": "Fructose is a polyhydroxy ketone.",
+        "options": ["A. True", "B. False", "C. It is a polyhydroxy aldehyde", "D. It is a monohydroxy acid"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 137,
+        "question": "D-ribose is an aldopentose.",
+        "options": ["A. True", "B. False", "C. It is a ketohexose", "D. It is an aldohexose"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 138,
+        "question": "Cellulose serves as the structural component of plant cell walls.",
+        "options": ["A. True", "B. False", "C. Starch serves this role", "D. Glycogen serves this role"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 139,
+        "question": "Amylopectin is a branched glucose polymer.",
+        "options": ["A. True", "B. False", "C. It is a straight-chain polymer", "D. It is made of fructose"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 140,
+        "question": "Starch is made only of glucose units.",
+        "options": ["A. True", "B. False", "C. It is made of fructose and glucose", "D. It is made of galactose only"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 141,
+        "question": "Lactose is synthesized from glucose by enzymes in mammary glands.",
+        "options": ["A. True", "B. False", "C. Synthesized from fructose", "D. Synthesized from maltose"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 142,
+        "question": "Cellobiose, unlike maltose, is not digestible by humans.",
+        "options": ["A. True", "B. False", "C. Both are digestible", "D. Neither is digestible"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 143,
+        "question": "Glycosides exist in both α and β forms.",
+        "options": ["A. True", "B. False", "C. Only α form", "D. Only β form"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 144,
+        "question": "Monosaccharides containing five or more carbon atoms exist predominantly as cyclic structures.",
+        "options": ["A. True", "B. False", "C. Only in straight chains", "D. Only up to four carbons"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 145,
+        "question": "L-sugars do occur in nature, particularly in bacterial cell walls.",
+        "options": ["A. True", "B. False", "C. L-sugars are synthetic", "D. L-sugars only occur in plants"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 146,
+        "question": "D-galactose is seldom found free.",
+        "options": ["A. True", "B. False", "C. It is the most abundant free sugar", "D. Only D-glucose is seldom found free"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 147,
+        "question": "L-glucose is biologically inert.",
+        "options": ["A. True", "B. False", "C. L-glucose is readily metabolized", "D. L-glucose is toxic"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 148,
+        "question": "Lipids are the most diverse class of biochemicals.",
+        "options": ["A. True", "B. False", "C. Proteins are the most diverse", "D. Carbohydrates are the most diverse"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 149,
+        "question": "Unsaturated fatty acids are typically liquid at room temperature.",
+        "options": ["A. True", "B. False", "C. They are typically solid", "D. They have high melting points"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 150,
+        "question": "Animal Fats typically contain mainly saturated fatty acids.",
+        "options": ["A. True", "B. False", "C. They contain mainly unsaturated fatty acids", "D. Fats have no fatty acids"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 151,
+        "question": "Plant and Fish Oils typically contain mainly unsaturated fatty acids.",
+        "options": ["A. True", "B. False", "C. They contain mainly saturated fatty acids", "D. Oils have no fatty acids"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 152,
+        "question": "Phospholipids form the lipid bilayer.",
+        "options": ["A. True", "B. False", "C. Triglycerides form the bilayer", "D. Steroids form the bilayer"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 153,
+        "question": "Cerebrosides are glycolipids found in the brain and nerve synapses.",
+        "options": ["A. True", "B. False", "C. Cerebrosides are proteins", "D. Cerebrosides are phospholipids"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 154,
+        "question": "Gangliosides are involved in neural growth and signal transduction.",
+        "options": ["A. True", "B. False", "C. Gangliosides are only for energy", "D. Gangliosides are inorganic"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 155,
+        "question": "Peripheral proteins are on the surface of the membrane.",
+        "options": ["A. True", "B. False", "C. They penetrate the membrane", "D. They are only in the nucleus"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 156,
+        "question": "Active Transport requires energy (ATP).",
+        "options": ["A. True", "B. False", "C. It uses simple diffusion", "D. It is passive"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 157,
+        "question": "Membrane receptors bind specific molecules (ligands) to trigger cellular processes.",
+        "options": ["A. True", "B. False", "C. Receptors destroy ligands", "D. Receptors produce energy"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 158,
+        "question": "Cortisol derivatives are anti-inflammatory.",
+        "options": ["A. True", "B. False", "C. They promote inflammation", "D. They are pro-coagulant"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 159,
+        "question": "Bile salts help eliminate excess cholesterol.",
+        "options": ["A. True", "B. False", "C. They synthesize cholesterol", "D. They store cholesterol"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 160,
+        "question": "Leukotrienes are potent mediators of inflammation and allergic responses.",
+        "options": ["A. True", "B. False", "C. They are anti-inflammatory", "D. They are involved in energy storage"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 161,
+        "question": "What is the primary source of energy for cells? (Repeats fact from Q38, but different framing)",
+        "options": ["A. D-galactose", "B. D-fructose", "C. Glucose", "D. D-ribose"],
+        "correctAnswer": "C. Glucose"
+    },
+    {
+        "id": 162,
+        "question": "What is the positive test for Tollens' reagent?",
+        "options": ["A. Brick-red precipitate", "B. Silver mirror or grey precipitate", "C. Blue-black color", "D. Yellow solution"],
+        "correctAnswer": "B. Silver mirror or grey precipitate"
+    },
+    {
+        "id": 163,
+        "question": "What is the structural difference between cellulose and amylose in terms of glycosidic linkage?",
+        "options": ["A. α(1→4) in cellulose; β(1→4) in amylose", "B. β(1→4) in cellulose; α(1→4) in amylose", "C. α(1→6) in both", "D. β(1→3) in both"],
+        "correctAnswer": "B. β(1→4) in cellulose; α(1→4) in amylose"
+    },
+    {
+        "id": 164,
+        "question": "Chitin is found in the exoskeletons of which group of animals?",
+        "options": ["A. Mammals", "B. Arthropods", "C. Reptiles", "D. Fish"],
+        "correctAnswer": "B. Arthropods"
+    },
+    {
+        "id": 165,
+        "question": "Why are lipids nonpolar and hydrophobic?",
+        "options": ["A. Due to the phosphate group.", "B. Due to their large nonpolar portion (long hydrocarbon chains).", "C. Due to the glycerol backbone.", "D. Due to the carboxyl group."],
+        "correctAnswer": "B. Due to their large nonpolar portion (long hydrocarbon chains)."
+    },
+    {
+        "id": 166,
+        "question": "What is the primary role of steroid hormones?",
+        "options": ["A. Energy storage", "B. Primary messengers", "C. Membrane components", "D. Secondary messengers"],
+        "correctAnswer": "B. Primary messengers"
+    },
+    {
+        "id": 167,
+        "question": "Fatty acids are specified by a shorthand notation of carbons:double bonds. What is the notation for a C18 fatty acid with no double bonds?",
+        "options": ["A. 18:3", "B. 18:1", "C. 18:0", "D. 16:0"],
+        "correctAnswer": "C. 18:0"
+    },
+    {
+        "id": 168,
+        "question": "Which fatty acids must be obtained from the diet?",
+        "options": ["A. Palmitic acid and Stearic acid", "B. Oleic acid and Linoleic acid", "C. Linoleic and linolenic acids", "D. Arachidonic acid"],
+        "correctAnswer": "C. Linoleic and linolenic acids"
+    },
+    {
+        "id": 169,
+        "question": "Triglycerides are the main form of long-term energy storage in animals, stored in what tissue?",
+        "options": ["A. Nerve tissue", "B. Muscle tissue", "C. Adipose tissue", "D. Liver tissue"],
+        "correctAnswer": "C. Adipose tissue"
+    },
+    {
+        "id": 170,
+        "question": "Which component of a glycerophospholipid is typically unsaturated to maintain membrane fluidity?",
+        "options": ["A. The phosphate group", "B. The alcohol group", "C. The fatty acid on carbon 2", "D. The fatty acid on carbon 1"],
+        "correctAnswer": "C. The fatty acid on carbon 2"
+    },
+    {
+        "id": 171,
+        "question": "Sphingomyelins are crucial components of what structural element of nerve cells?",
+        "options": ["A. Cell bodies", "B. Dendrites", "C. Myelin sheaths", "D. Axons"],
+        "correctAnswer": "C. Myelin sheaths"
+    },
+    {
+        "id": 172,
+        "question": "Glycolipids play a critical role in what cellular processes?",
+        "options": ["A. Energy storage", "B. Anticoagulation", "C. Cell recognition and communication", "D. Oxygen transport"],
+        "correctAnswer": "C. Cell recognition and communication"
+    },
+    {
+        "id": 173,
+        "question": "In the lipid bilayer, which part of the complex lipid molecules points inward?",
+        "options": ["A. Hydrophilic heads", "B. Hydrophobic tails", "C. Peripheral proteins", "D. Cholesterol"],
+        "correctAnswer": "B. Hydrophobic tails"
+    },
+    {
+        "id": 174,
+        "question": "What model describes the membrane as a mosaic of protein molecules dispersed in a lipid bilayer matrix?",
+        "options": ["A. Induced Fit Model", "B. Lock and Key Model", "C. Fluid Mosaic Model", "D. Sliding Filament Model"],
+        "correctAnswer": "C. Fluid Mosaic Model"
+    },
+    {
+        "id": 175,
+        "question": "Simple diffusion allows the movement of small, nonpolar molecules (e.g., O₂, N₂, CO₂) directly through the membrane.",
+        "options": ["A. True", "B. False", "C. Only polar molecules move by simple diffusion", "D. Only large molecules move by simple diffusion"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 176,
+        "question": "Facilitated diffusion is the movement of larger, polar molecules via what structure?",
+        "options": ["A. A lipid raft", "B. A carrier protein", "C. The lipid bilayer directly", "D. The Na+/K+ pump"],
+        "correctAnswer": "B. A carrier protein"
+    },
+    {
+        "id": 177,
+        "question": "Primary active transport directly uses energy from the hydrolysis of which molecule?",
+        "options": ["A. GTP", "B. ADP", "C. ATP", "D. NADPH"],
+        "correctAnswer": "C. ATP"
+    },
+    {
+        "id": 178,
+        "question": "Cholesterol is the most abundant and important steroid in the human body.",
+        "options": ["A. True", "B. False", "C. Testosterone is more important", "D. Estrogen is more important"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 179,
+        "question": "Gallstones are almost pure cholesterol.",
+        "options": ["A. True", "B. False", "C. Gallstones are pure protein", "D. Gallstones are pure carbohydrate"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 180,
+        "question": "Which organ manufactures cholesterol and adjusts synthesis based on blood cholesterol levels?",
+        "options": ["A. Spleen", "B. Kidney", "C. Liver", "D. Heart"],
+        "correctAnswer": "C. Liver"
+    },
+    {
+        "id": 181,
+        "question": "What genetic condition results from insufficient LDL receptors, leading to high plasma cholesterol and atherosclerosis?",
+        "options": ["A. Multiple Sclerosis", "B. Familial Hypercholesterolemia", "C. Glycogen storage disease", "D. Type 2 Diabetes"],
+        "correctAnswer": "B. Familial Hypercholesterolemia"
+    },
+    {
+        "id": 182,
+        "question": "HDL transports cholesterol from peripheral tissues to the liver, thereby reducing the risk of atherosclerosis.",
+        "options": ["A. True", "B. False", "C. LDL transports cholesterol to the liver", "D. VLDL transports cholesterol to the liver"],
+        "correctAnswer": "A. True"
+    },
+    {
+        "id": 183,
+        "question": "Aldosterone and Cortisol are examples of which type of steroid hormone?",
+        "options": ["A. Sex hormones", "B. Adrenocorticoids", "C. Bile salts", "D. Eicosanoids"],
+        "correctAnswer": "B. Adrenocorticoids"
+    },
+    {
+        "id": 184,
+        "question": "Which eicosanoid is crucial for blood clot formation as it induces platelet aggregation?",
+        "options": ["A. Prostaglandins", "B. Leukotrienes", "C. Thromboxanes", "D. Cortisol"],
+        "correctAnswer": "C. Thromboxanes"
+    },
+    {
+        "id": 185,
+        "question": "What is the enzyme that NSAIDs (e.g., aspirin) inhibit to decrease inflammation?",
+        "options": ["A. Lipoxygenase", "B. COX enzymes", "C. PGE₂", "D. Prostaglandin Synthase"],
+        "correctAnswer": "B. COX enzymes"
+    },
+    {
+        "id": 186,
+        "question": "Low-dose aspirin inhibits the synthesis of which eicosanoid to reduce the risk of excessive clotting?",
+        "options": ["A. Prostaglandins", "B. Leukotrienes", "C. Thromboxane", "D. Cortisol"],
+        "correctAnswer": "C. Thromboxane"
+    },
+    {
+        "id": 187,
+        "question": "Where does glycogen storage primarily occur in humans and animals?",
+        "options": ["A. Brain and nerve tissue", "B. Liver cells and muscle cells", "C. Bloodstream", "D. Adipose tissue"],
+        "correctAnswer": "B. Liver cells and muscle cells"
+    },
+    {
+        "id": 188,
+        "question": "What is the C-O-C bond in a disaccharide called?",
+        "options": ["A. Ester linkage", "B. Amide bond", "C. Glycosidic linkage", "D. Peptide bond"],
+        "correctAnswer": "C. Glycosidic linkage"
+    },
+    {
+        "id": 189,
+        "question": "What is the process that yields D-glucuronic acid from glucose?",
+        "options": ["A. Oxidation by weak agents", "B. Reduction", "C. Oxidation of the primary alcohol end by enzymes", "D. Glycoside formation"],
+        "correctAnswer": "C. Oxidation of the primary alcohol end by enzymes"
+    },
+    {
+        "id": 190,
+        "question": "What type of linkage joins the β-D-galactose unit and D-glucose unit in lactose?",
+        "options": ["A. α(1→4)", "B. β(1→4) glycosidic linkage", "C. α1β(1→2)", "D. β(1→3)"],
+        "correctAnswer": "B. β(1→4) glycosidic linkage"
+    },
+    {
+        "id": 191,
+        "question": "Which disaccharide is a nonreducing sugar?",
+        "options": ["A. Maltose", "B. Cellobiose", "C. Lactose", "D. Sucrose"],
+        "correctAnswer": "D. Sucrose"
+    },
+    {
+        "id": 192,
+        "question": "What is the general term for triesters of glycerol and three fatty acids?",
+        "options": ["A. Phospholipids", "B. Waxes", "C. Triglycerides", "D. Steroids"],
+        "correctAnswer": "C. Triglycerides"
+    },
+    {
+        "id": 193,
+        "question": "What is the defining chemical structure of Steroids?",
+        "options": ["A. Glycerol backbone", "B. Long hydrocarbon chain", "C. A characteristic fused four-ring system", "D. Phosphate group"],
+        "correctAnswer": "C. A characteristic fused four-ring system"
+    },
+    {
+        "id": 194,
+        "question": "What is the name for Phosphatidylcholines?",
+        "options": ["A. Cephalins", "B. Lecithin", "C. Sphingomyelin", "D. Cerebroside"],
+        "correctAnswer": "B. Lecithin"
+    },
+    {
+        "id": 195,
+        "question": "Cephalins are glycerophospholipids that have which alcohols attached?",
+        "options": ["A. Choline", "B. Inositol", "C. Ethanolamine or serine", "D. Sphingosine"],
+        "correctAnswer": "C. Ethanolamine or serine"
+    },
+    {
+        "id": 196,
+        "question": "Secondary active transport uses the energy from what to drive the movement of another substance?",
+        "options": ["A. ATP hydrolysis", "B. A primary gradient", "C. Simple diffusion", "D. Carrier protein"],
+        "correctAnswer": "B. A primary gradient"
+    },
+    {
+        "id": 197,
+        "question": "Testosterone and Estradiol are examples of which type of steroid hormone?",
+        "options": ["A. Adrenocorticoids", "B. Sex Hormones", "C. Bile salts", "D. Eicosanoids"],
+        "correctAnswer": "B. Sex Hormones"
+    },
+    {
+        "id": 198,
+        "question": "Bile salts are oxidation products of which steroid?",
+        "options": ["A. Cortisol", "B. Testosterone", "C. Cholesterol", "D. Arachidonic acid"],
+        "correctAnswer": "C. Cholesterol"
+    },
+    {
+        "id": 199,
+        "question": "What is the C number:double bond notation for Oleic acid?",
+        "options": ["A. 16:0", "B. 18:0", "C. 18:1", "D. 18:2"],
+        "correctAnswer": "C. 18:1"
+    },
+    {
+        "id": 200,
+        "question": "Which monosaccharide is also known as blood sugar?",
+        "options": ["A. D-galactose", "B. D-fructose", "C. D-glucose", "D. D-ribose"],
+        "correctAnswer": "C. D-glucose"
+    }
+];
+        let currentItemIndex = 0;
+        let score = 0;
+        let answeredCorrectly = false;
+        let questionOrder = [];
+
+        // Element references
+        const quizApp = document.getElementById('quiz-app');
+        const itemList = document.getElementById('item-list');
+        const itemGrid = document.getElementById('item-grid');
+        const itemNumberSpan = document.getElementById('item-number');
+        const scoreSpan = document.getElementById('score');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackText = document.getElementById('feedback-text');
+        const nextButton = document.getElementById('next-button');
+        const resetButton = document.getElementById('reset-button');
+        const totalItemsDisplay = document.getElementById('total-items-display');
+        const totalItems = quizData.length; 
+
+        /**
+         * Shows the item selection list and hides the quiz view.
+         */
+        function showItemList() {
+            quizApp.classList.add('hidden');
+            itemList.classList.remove('hidden');
+            generateItemList();
+        }
+
+        /**
+         * Generates the grid of clickable item buttons.
+         */
+        function generateItemList() {
+            itemGrid.innerHTML = '';
+            totalItemsDisplay.textContent = totalItems;
+            
+            for (let i = 1; i <= totalItems; i++) {
+                const button = document.createElement('button');
+                button.textContent = i;
+                button.className = "glass-button px-2 py-1 rounded-md text-sm font-semibold text-white shadow-lg";
+                // Attach click handler to start quiz from selected item
+                button.onclick = () => startQuizFromItem(i);
+                itemGrid.appendChild(button);
+            }
+        }
+
+        /**
+         * Starts the quiz sequence from a specific item ID.
+         * @param {number} itemId The ID of the item to start from.
+         */
+        function startQuizFromItem(itemId) {
+            itemList.classList.add('hidden');
+            quizApp.classList.remove('hidden');
+            score = 0;
+            scoreSpan.textContent = score;
+
+            // Find the starting index
+            const startIndex = quizData.findIndex(item => item.id === itemId);
+            if (startIndex !== -1) {
+                // Slice the quizData to start from the selected index
+                questionOrder = quizData.slice(startIndex);
+                currentItemIndex = 0;
+                loadNextQuestion();
+            }
+        }
+
+        /**
+         * Loads the next question in the sequence or ends the quiz.
+         */
+        function loadNextQuestion() {
+            if (currentItemIndex >= questionOrder.length) {
+                endQuiz();
+                return;
+            }
+
+            answeredCorrectly = false;
+            feedbackText.classList.add('hidden');
+            nextButton.classList.add('hidden');
+            resetButton.textContent = "Back to Item List"; 
+            resetButton.onclick = showItemList; 
+            resetButton.classList.remove('hidden'); 
+
+            const currentItem = questionOrder[currentItemIndex];
+            itemNumberSpan.textContent = currentItem.id;
+            questionText.textContent = currentItem.question;
+            optionsContainer.innerHTML = '';
+
+            currentItem.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                // Add a data attribute to easily target the buttons for keyboard focus
+                button.setAttribute('data-option-index', index); 
+                button.className = "glass-button w-full text-left px-6 py-3 rounded-lg shadow-md hover:bg-white/25 active:bg-white/30 text-base sm:text-lg";
+                button.onclick = () => checkAnswer(button, option, currentItem.correctAnswer);
+                optionsContainer.appendChild(button);
+            });
+            // Focus on the first option button for quick keyboard selection
+            optionsContainer.querySelector('button')?.focus();
+        }
+
+        /**
+         * Checks the user's selected answer against the correct answer.
+         * @param {HTMLButtonElement} selectedButton The button element clicked by the user.
+         * @param {string} selectedAnswer The text of the selected option.
+         * @param {string} correctAnswer The text of the correct answer.
+         */
+        function checkAnswer(selectedButton, selectedAnswer, correctAnswer) {
+            if (answeredCorrectly) return;
+
+            const allButtons = optionsContainer.querySelectorAll('button');
+            allButtons.forEach(button => {
+                button.classList.add('disabled-button');
+                button.disabled = true;
+                // Remove focus to prevent unintended "Enter" key presses on a disabled button
+                button.blur(); 
+            });
+
+            if (selectedAnswer === correctAnswer) {
+                selectedButton.classList.add('correct');
+                score++;
+                scoreSpan.textContent = score;
+                feedbackText.textContent = "Correct!";
+                feedbackText.classList.remove('hidden');
+                answeredCorrectly = true;
+            } else {
+                selectedButton.classList.add('incorrect');
+                const correctButton = Array.from(allButtons).find(btn => btn.textContent === correctAnswer);
+                if (correctButton) {
+                    correctButton.classList.add('correct');
+                }
+                feedbackText.textContent = "Incorrect. The correct answer is: " + correctAnswer;
+                feedbackText.classList.remove('hidden');
+            }
+
+            nextButton.classList.remove('hidden');
+            nextButton.focus(); // Focus the next button for immediate keypress action
+            currentItemIndex++;
+        }
+
+        /**
+         * Displays the quiz completion screen.
+         */
+        function endQuiz() {
+            questionText.textContent = "Quiz Complete!";
+            optionsContainer.innerHTML = `<p class="text-center text-lg sm:text-xl">You have finished the quiz! Your final score is <span class="font-bold">${score}</span> out of ${questionOrder.length} questions answered in this session.</p>`;
+            nextButton.classList.add('hidden');
+            resetButton.textContent = "Restart/Change Item";
+            resetButton.onclick = showItemList; 
+            resetButton.classList.remove('hidden');
+        }
+
+        /**
+         * Global event listener for keyboard controls.
+         * Allows pressing Enter to proceed if the Next Button is visible.
+         */
+        document.addEventListener('keydown', (event) => {
+            // Check if the quiz is active (quiz-app is not hidden)
+            if (!quizApp.classList.contains('hidden')) {
+                // If the 'Enter' key is pressed
+                if (event.key === 'Enter') {
+                    // Check if the Next Button is visible (meaning the question has been answered)
+                    if (!nextButton.classList.contains('hidden')) {
+                        event.preventDefault(); // Prevent default browser behavior
+                        loadNextQuestion();
+                    }
+                }
+            }
+        });
+        
+        // Initial call to generate the item list when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            generateItemList();
+            showItemList(); // Default view on load
+        });
+    </script>
+</body>
+</html>
